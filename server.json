@@ -1,0 +1,15 @@
+{
+    "name": "RainBird",
+    "docs": "https://github.com/teuhl/RainBird",
+    "type": "python3",
+    "executable": "rainbird.py",
+    "install": "pip3 install -r requirements.txt",
+    "description": "Universal local control for Rain Bird irrigation controllers.",
+    "shortPoll": "30",
+    "longPoll": "300",
+    "credits": [
+        {
+            "version": "1.0.0"
+        }
+    ]
+}

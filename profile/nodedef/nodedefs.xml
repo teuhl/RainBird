@@ -1,0 +1,37 @@
+<nodeDefs>
+  <nodeDef id="arc8_ctrl" nls="ctrl">
+    <editors />
+    <sts>
+      <st id="ST" editor="bool" />
+      <st id="GV0" editor="delay_days" />
+      <st id="GV1" editor="bool" />
+    </sts>
+    <cmds>
+      <sends />
+      <accepts>
+        <cmd id="QUERY" />
+        <cmd id="STOP_ALL" />
+        <cmd id="SET_DELAY">
+          <p id="" editor="delay_days" init="GV0" />
+        </cmd>
+      </accepts>
+    </cmds>
+  </nodeDef>
+
+  <nodeDef id="arc8_zone" nls="zone">
+    <editors />
+    <sts>
+      <st id="ST" editor="bool" />
+      <st id="GV0" editor="run_mins" />
+    </sts>
+    <cmds>
+      <sends />
+      <accepts>
+        <cmd id="DON">
+          <p id="" editor="run_mins" init="GV0" />
+        </cmd>
+        <cmd id="DOF" />
+      </accepts>
+    </cmds>
+  </nodeDef>
+</nodeDefs>

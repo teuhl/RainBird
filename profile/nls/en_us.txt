@@ -1,0 +1,17 @@
+# Controller Node
+ND-arc8_ctrl-NAME = Rain Bird Controller
+ND-arc8_ctrl-ICON = Irrigation
+ST-ctrl-ST-NAME = Online
+ST-ctrl-GV0-NAME = Rain Delay (Days)
+ST-ctrl-GV1-NAME = Rain Sensor Tripped
+CMD-ctrl-QUERY-NAME = Query
+CMD-ctrl-STOP_ALL-NAME = Stop All Irrigation
+CMD-ctrl-SET_DELAY-NAME = Set Rain Delay
+
+# Zone Node
+ND-arc8_zone-NAME = Rain Bird Irrigation Zone
+ND-arc8_zone-ICON = Irrigation
+ST-zone-ST-NAME = Running
+CMD-zone-DON-NAME = Start Zone (Minutes)
+CMD-zone-DOF-NAME = Stop Zone
+ST-zone-GV0-NAME = Run Minutes
