@@ -78,6 +78,7 @@ class RainBirdController(udi_interface.Node):
         self.poly.updateProfile()
 
     def parameter_handler(self, params):
+        params = params or {}
         defaults = {
             'controller_ip': '',
             'controller_password': '',
