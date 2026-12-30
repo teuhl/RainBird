@@ -1,6 +1,6 @@
 {
     "name": "RainBird",
-    "docs": "https://github.com/teuhl/RainBird",
+    "docs": "[https://github.com/teuhl/RainBird](https://github.com/teuhl/RainBird)",
     "type": "python3",
     "executable": "rainbird.py",
     "install": "pip3 install -r requirements.txt",
