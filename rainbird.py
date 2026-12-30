@@ -84,9 +84,9 @@ class RainBirdController(udi_interface.Node):
             'controller_password': '',
             'num_zones': '8',
         }
-        for key, default_val in defaults.items():
-            if key not in params:
-                self.poly.addCustomParam({key: default_val})    
+        missing = {k: v for k, v in defaults.items() if k not in params}
+        if missing:
+            self.poly.addCustomParams(missing)    
         self.ip = (params.get('controller_ip') or '').strip()
         self.password = (params.get('controller_password') or '').strip()
         try:
