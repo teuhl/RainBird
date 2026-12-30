@@ -12,9 +12,9 @@ The plugin automatically pre-populates these custom parameters on startup via `u
 
 | Parameter | Default | Description |
 | :--- | :--- | :--- |
-| `controller_ip` | *(blank)* | Local IP address of your Rain Bird ARC8 controller |
+| `controller_ip` | *(blank)* | Local IP address of your Rain Bird controller |
 | `controller_password` | *(blank)* | Local password configured in the Rain Bird app |
-| `num_zones` | `8` | Number of irrigation zones on the controller |
+| `num_zones` | `8` | Number of irrigation zones on the controller. Default is 8 |
 
 ## Disclaimer
 Free community hobby project provided as-is without warranty.
