@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+import time
+import math
 """Universal Devices eisy plugin for Rain Bird controllers (local HTTPS API)."""
 
 import asyncio
@@ -29,13 +31,17 @@ class RainBirdZone(udi_interface.Node):
             duration = 5
         duration = max(1, min(60, duration))
         LOGGER.info(f"Starting Zone {self.zone_num} for {duration} minute(s)")
-        if self.controller.start_zone(self.zone_num, duration):
-            self.setDriver('ST', 1)
-            self.setDriver('GV0', duration)
+        self.controller.start_zone(self.zone_num, duration)
+        self.controller.zone_end_times[int(self.zone_num)] = time.time() + (duration * 60)
+        self.setDriver('ST', 1)
+        self.setDriver('GV0', duration)
+        time.sleep(3)
+        self.controller.poll('shortPoll')
 
     def cmd_off(self, command):
         LOGGER.info(f"Stopping Zone {self.zone_num} (stopping all irrigation)")
         if self.controller.stop_all_zones():
+            self.controller.zone_end_times.clear()
             self.setDriver('ST', 0)
             self.setDriver('GV0', 0)
 
@@ -59,6 +65,7 @@ class RainBirdController(udi_interface.Node):
         self.ip = None
         self.password = None
         self.num_zones = 8
+        self.zone_end_times = {}
         self.loop = asyncio.new_event_loop()
 
         self.poly.subscribe(self.poly.START, self.start)
@@ -203,6 +210,7 @@ class RainBirdController(udi_interface.Node):
             return False
 
     def cmd_stop_all(self, command):
+        self.zone_end_times.clear()
         self.stop_all_zones()
 
     def cmd_set_delay(self, command):
@@ -237,23 +245,70 @@ class RainBirdController(udi_interface.Node):
                     if node and zone - 1 < len(states_tuple):
                         if states_tuple[zone - 1]:
                             node.setDriver('ST', 1)
+                            end_time = self.zone_end_times.get(int(zone))
+                            if end_time is not None:
+                                remaining = max(0, math.ceil((end_time - time.time()) / 60))
+                                node.setDriver('GV0', remaining)
+                                if remaining == 0:
+                                    self.zone_end_times.pop(int(zone), None)
+                            else:
+                                node.setDriver('GV0', 0)
                         else:
                             node.setDriver('ST', 0)
                             node.setDriver('GV0', 0)
+                            self.zone_end_times.pop(int(zone), None)
             except Exception as e:
                 LOGGER.error(f"Error polling Rain Bird: {e}")
                 self.setDriver('ST', 0)
+
+    def cmd_start_program(self, command):
+        val = command.get('value')
+        if val is None:
+            LOGGER.error("START_PROGRAM called with no program value.")
+            return
+        program_num = int(val)
+        LOGGER.info(f"Starting Rain Bird program index {program_num} ...")
+        asyncio.run(self._run_start_program(program_num))
+        import time
+        time.sleep(5)
+        self.poll('shortPoll')
+
+    async def _run_start_program(self, program_num: int):
+        timeout = aiohttp.ClientTimeout(total=10)
+        connector = aiohttp.TCPConnector(ssl=False)
+        async with aiohttp.ClientSession(timeout=timeout, connector=connector) as session:
+            controller = async_client.CreateController(session, self.ip, self.password)
+            controller._local_client._url = f"https://{self.ip}/stick"
+            try:
+                await controller.set_program(program_num)
+                LOGGER.info(f"Successfully triggered program index {program_num}.")
+            except Exception as e:
+                LOGGER.error(f"Failed to start program {program_num}: {e}")
+
+    async def _discover_programs(self, controller):
+        try:
+            schedule = await controller.get_schedule()
+        except Exception as e:
+            LOGGER.info(f"Controller does not support get_schedule(): {e}")
+            return []
+        programs = getattr(schedule, "programs", None) or []
+        if not programs:
+            LOGGER.info("Controller responded to get_schedule(), but returned 0 programs.")
+            return []
+        LOGGER.info(f"Discovered {len(programs)} program(s) from get_schedule().")
+        return programs
 
     commands = {
         'QUERY': cmd_query,
         'STOP_ALL': cmd_stop_all,
         'SET_DELAY': cmd_set_delay,
+        'START_PROGRAM': cmd_start_program,
     }
 
 
 if __name__ == "__main__":
     polyglot = udi_interface.Interface([])
-    polyglot.start()
+    polyglot.start('1.0.2')
     ctrl = RainBirdController(polyglot, 'controller', 'controller', 'Rain Bird')
     polyglot.ready()
     ctrl.start()

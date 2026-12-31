@@ -8,4 +8,7 @@
   <editor id="run_mins">
     <range uom="45" min="0" max="60" />
   </editor>
+  <editor id="RB_PROG">
+    <range uom="25" subset="0-3" nls="RB_PROG" />
+  </editor>
 </editors>

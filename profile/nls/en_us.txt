@@ -15,3 +15,10 @@ ST-zone-ST-NAME = Running
 CMD-zone-DON-NAME = Start Zone (Minutes)
 CMD-zone-DOF-NAME = Stop Zone
 ST-zone-GV0-NAME = Run Minutes
+
+# Program Runner
+CMD-ctrl-START_PROGRAM-NAME = Run Program
+RB_PROG-0 = Program A
+RB_PROG-1 = Program B
+RB_PROG-2 = Program C
+RB_PROG-3 = Program D
