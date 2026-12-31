@@ -1,6 +1,6 @@
 # Rain Bird Local Plugin for Universal Devices eisy (PG3x)
 
-Local LAN control for Rain Bird Wi-Fi irrigation controllers that support the local /stick API, using \pyrainbird`.*Verification:* Line 3 no longer mentions(including ARC8)`.
+Local LAN control for Rain Bird Wi-Fi irrigation controllers that support the local /stick API, using \pyrainbird`.
 
 ## Features
 - Automatic zone discovery and status monitoring
